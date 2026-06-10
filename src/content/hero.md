@@ -1,7 +1,7 @@
 ---
 name: Patrick Suijk
 tagline:
-  - AI engineer.
+  - Software engineer.
   - Tech lead.
   - Building toward AI infrastructure.
 supporting: I build production AI systems and the tools to make them.

@@ -2,7 +2,7 @@
 heading: About
 ---
 
-I'm a full stack developer and tech lead working primarily on AI systems. I currently work at RTS Labs building production AI for enterprise clients across logistics, manufacturing, and finance.
+I'm a software engineer and tech lead working primarily on AI systems. I currently work at RTS Labs building production AI for enterprise clients across logistics, manufacturing, and finance.
 
 I began as a music producer, spending long hours building tracks in Ableton, and I learned that building software and building a song share a similar process: you compose something out of many small pieces and iterate on it.
 
