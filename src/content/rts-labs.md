@@ -1,7 +1,15 @@
 ---
 heading: Client Work at RTS Labs
-intro: Production AI systems built for enterprise clients across logistics, manufacturing, and private equity. Built as the sole developer unless otherwise noted. Industries are named; clients are anonymized.
+intro: Production systems built for enterprise clients across logistics, manufacturing, and private equity. Built as the sole developer unless otherwise noted. Industries are named; clients are anonymized.
 ---
+
+## Field-service scheduling and routing platform
+
+Problem: A field-service operation needed to schedule and route technicians and work across a large operation, coordinating data from several internal systems.
+
+Solution: I contribute to an established, large-scale production platform with a backend written entirely in Go, working across a service architecture that integrates multiple external data sources.
+
+*Stack: Go.*
 
 ## Invoice processing for a major logistics company
 
