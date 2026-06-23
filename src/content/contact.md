@@ -2,7 +2,7 @@
 heading: Contact
 ---
 
-The best way to reach me is email. I'm looking for AI infrastructure roles or AI engineering roles with opportunities for advancement.
+The best way to reach me is email. I'm looking for infrastructure and systems engineering roles, especially where AI is the product.
 
 - [patrick.suijk@gmail.com](mailto:patrick.suijk@gmail.com)
 - [GitHub](https://github.com/psuijk)

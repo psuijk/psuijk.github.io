@@ -14,6 +14,7 @@ const hero = matter(readFileSync('src/content/hero.md', 'utf-8'));
 const about = matter(readFileSync('src/content/about.md', 'utf-8'));
 const contact = matter(readFileSync('src/content/contact.md', 'utf-8'));
 const rts = matter(readFileSync('src/content/rts-labs.md', 'utf-8'));
+const openSource = matter(readFileSync('src/content/open-source.md', 'utf-8'));
 
 // Load projects
 const allProjects = await getCollection('projects');
@@ -48,7 +49,7 @@ function md(text: string): string {
 }
 ---
 
-<BaseLayout title="Patrick Suijk — AI Engineer & Tech Lead">
+<BaseLayout title="Patrick Suijk — Software Engineer & Tech Lead">
   <Hero
     name={hero.data.name}
     tagline={hero.data.tagline}
@@ -72,6 +73,13 @@ function md(text: string): string {
           />
         ))}
       </div>
+    </div>
+  </section>
+
+  <section id="open-source" class="px-6 py-12 scroll-mt-8">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-2xl font-semibold mb-8 tracking-tight">{openSource.data.heading}</h2>
+      <div class="open-source-prose" set:html={md(openSource.content)} />
     </div>
   </section>
 
@@ -102,3 +110,36 @@ function md(text: string): string {
     <p class="text-xs text-[var(--color-muted)]">&copy; {new Date().getFullYear()} Patrick Suijk</p>
   </footer>
 </BaseLayout>
+
+<style>
+  .open-source-prose {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+  .open-source-prose :global(h2) {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-top: 2em;
+    margin-bottom: 0.75em;
+    color: var(--color-text);
+  }
+  .open-source-prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .open-source-prose :global(p) {
+    margin-bottom: 1em;
+  }
+  .open-source-prose :global(em) {
+    color: var(--color-muted);
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .open-source-prose :global(a) {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .open-source-prose :global(a:hover) {
+    text-decoration: underline;
+  }
+</style>

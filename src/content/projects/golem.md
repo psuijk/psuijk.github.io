@@ -4,7 +4,7 @@ slug: golem
 status: In development
 tier: featured
 order: 1
-oneLiner: An agent harness written from scratch in Go, designed to plug in anywhere you want an LLM agent handling a workload.
+oneLiner: An agent harness built from scratch in Go with no framework dependencies; handles tool-use loops, session management, memory, process lifecycle, and file system operations directly.
 stack:
   - Go
   - Ollama
