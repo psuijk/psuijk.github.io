@@ -2,14 +2,14 @@
 heading: About
 ---
 
-I'm a software engineer and tech lead working primarily on AI systems. I currently work at RTS Labs building production AI for enterprise clients across logistics, manufacturing, and finance.
+I'm a software engineer and technical lead specializing in production AI systems. At RTS Labs, I build AI products for enterprise clients in areas such as logistics, manufacturing, and finance.
 
-I began as a music producer, spending long hours building tracks in Ableton, and I learned that building software and building a song share a similar process: you compose something out of many small pieces and iterate on it.
+I began as a music producer, spending long hours building tracks in Ableton. Music production and software development both involve assembling components and refining a result through iteration.
 
-What drives me is wanting to know how things actually work. For example, when I write TypeScript, I value the importance of having the knowledge to able to trace a blocking I/O call all the way down: through libuv, into the kernel, through the container's namespace, out to the disk controller, and back up through a callback the event loop picks up on its next tick. This depth of comprehension is what separates engineers who understand their systems from engineers who only understand their code.
+I care deeply about system behavior below the application layer. When I work in TypeScript, I want to trace a blocking I/O call through libuv and the kernel, across a container namespace, to the disk controller, then back through callback scheduling in the event loop. Detailed systems knowledge leads to better debugging, architecture, and tradeoff decisions.
 
-That desire for detailed understanding is why I gravitate toward infrastructure and systems work. I now write Go on a production backend professionally, I work through open-source codebases like Ollama reproducing and diagnosing scheduler and concurrency issues as I look for a first issue to land, and I build systems-level personal projects. I start some of my projects as a solution to a problem I have (for example, both of my Magic: The Gathering apps). I start other projects to understand concepts or domains more deeply.
+The focus on system behavior draws me toward infrastructure and systems engineering. Professionally, I write Go for a production backend. Outside work, I study open-source codebases such as Ollama, reproduce scheduler and concurrency failures while preparing an initial open-source contribution, and build systems-oriented personal projects. Some projects solve personal needs, including Magic: The Gathering applications. Other projects provide deeper study of technical concepts and domains.
 
-I'm looking for infrastructure and systems engineering roles, especially where AI is the product. Willing to relocate anywhere for the right role; also open to remote.
+I'm pursuing infrastructure and systems engineering roles, especially positions where AI is the product. I am open to remote work and relocation for a suitable role.
 
-My long-term goal is to grow at the intersection of two of my passions: AI and systems engineering.
+My long-term goal is to work at the intersection of AI and systems engineering.

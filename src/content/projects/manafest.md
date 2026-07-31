@@ -4,7 +4,7 @@ slug: manafest
 status: Launching soon
 tier: featured
 order: 5
-oneLiner: An MTG companion platform for tracking games, managing decks and playgroups, playing with a live life counter on iOS, and building out play-history analytics. Team project; I own the backend server and the web app.
+oneLiner: An MTG companion platform for game tracking, deck and playgroup management, iOS life counting, and personal play-history analytics. I build the backend and web app.
 stack:
   - Node.js
   - TypeScript
@@ -17,71 +17,71 @@ links:
     href: https://manafest.gg
 ---
 
-An MTG companion platform: track your games, manage your decks and playgroups, play with a live life counter on iOS, and build out analytics on your own play history. A team project where I own the backend server and the web app.
+ManaFest is an MTG companion platform for game tracking, deck and playgroup management, iOS life counting, and personal play-history analytics. I build the backend and web app for a three-person team.
 
 ## The problem
 
-Magic players play a lot of games, and they have no good way to see themselves across them. What decks did I bring last month? Who do I play with most? What's my win rate on this new commander versus my old one? Which opponents consistently win against me, and what are they playing?
+Magic players play many games without an effective way to examine patterns across game history. Which decks saw the most play last month? Which decks win most often? How does a new commander compare with an older commander? How has a player's winrate changed over time? How does a player's position affect their winrate?
 
-Tracking this manually is tedious enough that few players do it. ManaFest is the platform that makes it worth doing, with the game-tracking, the social layer, and the analytics all tied together.
+Manual tracking is tedious, so few players maintain a complete game history. ManaFest combines game tracking, social features, and analytics in a single platform.
 
-## What it is
+## Product features
 
-Three things wrapped into one product:
+ManaFest combines three product areas:
 
-- **A social layer.** Create decks, friend other players, form and manage playgroups, record games, invite people, comment on each other's play history.
-- **A live life counter.** The iOS app is a full life counter for actually playing a game of Magic, with the rest of the app's features layered on top. Players can "join" a live game in progress, and when the game ends it auto-records with all the right context: who played, what deck each person brought, who won.
-- **Analytics.** Currently template-driven: leaderboards by commander, by player, by playgroup, recent wins, and similar cuts. The roadmap is a query builder so players can construct their own views and save them as shareable templates.
+- **Social features.** Players create decks, connect with other players, manage playgroups, record games, send invitations, and comment on play history.
+- **Live life counter.** The iOS app provides a life counter for active Magic games. Players can join a live game, and game completion automatically records participants, decks, and winner.
+- **Analytics.** Current analytics use templates for commander, player, and playgroup leaderboards, plus recent wins. A planned query builder will let players create and save shareable analysis templates.
 
-## What I own
+## Responsibilities
 
-I own the backend server (Node.js / TypeScript) and the web app (TypeScript / React). The server powers both the web app and the iOS client, and the web app includes most features from iOS except the live life counter itself, including the ability to join a live game from a browser so non-iOS players can still be recorded into someone else's tracked session. A teammate owns iOS. Another works with me on AWS infrastructure and owns the data engineering side of things.
+I build the backend service in Node.js and TypeScript, plus the web app in TypeScript and React. The backend supports the web app and iOS client. Browser users can join live games and appear in tracked sessions, although the browser does not include the live life counter. A teammate builds iOS. A second teammate collaborates on AWS infrastructure and owns data engineering.
 
-## The data model is not trivial
+## Data model
 
-Commander is Magic's most popular format, and it's the format ManaFest is built around. That means the domain model gets interesting fast:
+ManaFest focuses on Commander, Magic's most popular format. The domain model includes several connected records:
 
-- A user has decks. A deck has versions. A version has a commander. A commander is a card. A card has many printings. (We don't yet expose it in the UI, but the schema supports a deck version switching which printing of its commander shows.)
-- A playgroup has members, who are users.
-- A game has players *and* decks, because what matters is that a specific player brought a specific deck to a specific game.
-- A live game session is its own thing, with its own state, that eventually becomes a recorded game.
+- Users own decks. Decks contain versions. Each version designates a commander, and each commander is a card with multiple printings. The schema supports selecting a commander printing for a deck version, although the feature is not yet available in the interface.
+- Playgroups contain user members.
+- Games connect players to decks, recording the specific deck each player brought to a specific game.
+- Live game sessions maintain separate active state before becoming recorded games.
 
-Listing these relationships in English understates the complexity of modeling and querying them. Loading hundreds of games with full relationships can exceed what the server should hold in memory at once, so the repository layer uses targeted queries and carefully scoped DTOs.
+The relationships require carefully scoped queries and response types. Loading hundreds of games with complete relationships can exceed appropriate server memory limits, so the repository layer uses targeted queries and purpose-specific DTOs.
 
-We suffered from DTO fragmentation early and had to redesign some of it when the patterns we'd started with stopped scaling.
+The initial DTO design fragmented as product features expanded, requiring a redesign of several response types.
 
-Partway through I migrated the backend from TypeORM to Drizzle, which was an invasive migration but paid for itself quickly. Drizzle's ergonomics align with how we write queries, and its type safety is meaningfully stronger.
+I later migrated the backend from TypeORM to Drizzle. The migration affected substantial backend code, but Drizzle better matches the query style and provides stronger type safety.
 
-## Privacy is a server concern, not a UI concern
+## Privacy enforcement
 
-Users and playgroups can both be set private, and that introduces a serialization problem most apps get wrong. Private data cannot be hidden by simply not rendering it on the frontend. Anyone running a JS app in a browser can inspect the network response and see whatever the server sent. Privacy has to be enforced at the response layer, where the server filters each object based on who's asking for it.
+Users and playgroups can be private. Client-side rendering cannot protect private data because browser developer tools expose every field sent by the server. Privacy enforcement belongs in the server response layer, where each object is filtered according to the requesting viewer's permissions.
 
-Doing that naively is slow. If every request re-fetches privacy settings and walks every relationship checking visibility, you bloat every endpoint and you pay for it under load.
+Repeatedly loading privacy settings and checking visibility across every relationship would add unnecessary work to each endpoint.
 
-The server does this carefully: resolve visibility once per request against the current viewer, scope queries to return only what that viewer is allowed to see, and build response DTOs that were privacy-aware from the start rather than stripped after the fact.
+The server resolves visibility once for each request, scopes queries to accessible data, and builds privacy-aware response DTOs before serialization.
 
-## The live game piece
+## Live game sessions
 
-The iOS life counter isn't decorative. It runs an active session with real state: turn order, life totals, per-player tracking, players joining mid-game. That introduces failure modes most MTG apps don't need to think about.
+The iOS life counter manages active game state, including turn order, life totals, player tracking, and mid-game joins. Live state introduces reliability requirements absent from most Magic applications.
 
-The most notable is host failover. The "host" phone is where the live state actually lives, and if it drops, the session needs to survive. Detecting that the host is gone is a timing problem: EventBridge's minimum trigger interval is one minute, which is too slow to feel responsive in a live game.
+Host failover is a central requirement. The host device holds live game state, so a disconnected host must not end the session. EventBridge has a 60-second minimum scheduling interval, which is too slow for responsive failover during a game.
 
-The solution is a Step Function that triggers a Lambda on a 15-second interval, scanning DynamoDB for live sessions whose host has gone stale. When one is found, the server notifies the remaining guests so someone can claim the host role and resume play.
+A Step Function invokes a Lambda every 15 seconds to scan DynamoDB for live sessions with stale hosts. The server then notifies remaining guests, allowing a guest to claim the host role and resume play.
 
-That handoff introduces its own complexity: multiple guests might try to take host at the same moment, and the server has to serialize that race and pick one winner without dropping the game's state. Once a new host is elected, play continues from where it was, and when the game ends the session gets promoted into a recorded game with all the right data attached.
+Several guests can attempt to claim the host role simultaneously. The server serializes the race, selects a single successor, and preserves game state. After a successor assumes the host role, play resumes. Game completion promotes the live session into a recorded game with participant, deck, and winner data.
 
-Designing the server to support this cleanly, while also fanning events out to notifications and the analytics pipeline, is where the most involved server work concentrated.
+The backend also routes game events to notification and analytics services. Live-session coordination and event routing form the most complex server responsibilities.
 
 ## Infrastructure
 
-The backend runs on AWS ECS behind an ALB, with Postgres on RDS and DynamoDB for live session state. The event-driven parts of the system use SNS, SQS, and EventBridge to fan out game events to notifications and to the analytics pipeline. S3 and CloudFront handle static assets. Glue handles the card data ingestion from Scryfall (same problem as Cardlang, solved similarly: don't hit their API at runtime, pull the bulk export, keep the card catalog fresh on a schedule).
+The backend runs on AWS ECS behind an ALB, with Postgres on RDS and DynamoDB for live-session state. SNS, SQS, and EventBridge route game events to notification and analytics services. S3 and CloudFront serve static assets. Glue imports Scryfall's bulk card export on a schedule, keeping the card catalog current without runtime API calls.
 
-Auth0 handles authentication. Patreon is integrated for supporter-tier features. Bug reports and feature requests from inside the app create Jira tickets automatically, which keeps the triage loop short.
+Auth0 provides authentication. Patreon supports supporter-tier features. In-app bug reports and feature requests automatically create Jira tickets for triage.
 
 ## Stack
 
-Backend: Node.js, TypeScript, Drizzle ORM, Postgres, DynamoDB. Web: TypeScript, React. Infrastructure: AWS (ECS, ALB, RDS, DynamoDB, Step Functions, Lambda, SNS, SQS, EventBridge, Glue, S3, CloudFront). Auth0 for auth. Team of three: I own backend + web, one teammate owns iOS, one works with me on AWS and owns data engineering.
+Backend: Node.js, TypeScript, Drizzle ORM, Postgres, and DynamoDB. Web: TypeScript and React. Infrastructure: AWS ECS, ALB, RDS, DynamoDB, Step Functions, Lambda, SNS, SQS, EventBridge, Glue, S3, and CloudFront. Auth0 provides authentication. A three-person team builds ManaFest: I own the backend and web app, a teammate owns iOS, and a second teammate owns data engineering and collaborates on AWS infrastructure.
 
 ## Status
 
-Soft-launched to a small group, public launch after current cleanup. Live at [manafest.gg](https://manafest.gg) when ready.
+ManaFest has a soft launch with a small group. Public launch follows current cleanup. [manafest.gg](https://manafest.gg) will host the public product.
