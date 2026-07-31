@@ -4,57 +4,48 @@ slug: golem
 status: In development
 tier: featured
 order: 1
-oneLiner: An agent harness built from scratch in Go with no framework dependencies; handles tool-use loops, session management, memory, process lifecycle, and file system operations directly.
+oneLiner: A Go agent harness with minimal framework dependencies, supporting tool-use loops, session management, memory, process lifecycle, and file system operations.
 stack:
   - Go
+  - Bubble Tea
   - Ollama
 links: []
 ---
 
-Golem is an agent harness written from scratch in Go. Modeled on Claude Code and designed to be the core brain that plugs in anywhere you want an LLM agent handling a workload.
+Golem is a Go agent harness with minimal framework dependencies. The project takes inspiration from Claude Code and provides a portable runtime for LLM agents operating across different environments.
 
 ## Why build a harness
 
-My professional work involves building agent systems, but those are always oriented around a specific problem: extract this kind of data, answer this kind of question, automate this workflow. The north star of agent work is the opposite: a harness general enough to handle any task you throw at it. Golem is my approach to building toward that, without a specific client use-case shaping the design.
+My professional work involves agent systems for defined problems: extracting particular data, answering particular questions, or automating a workflow. A general-purpose harness faces the opposite challenge: handling a broad range of tasks. Golem explores general-purpose agent design without client-specific requirements driving the work.
 
-The first milestone for Golem is to be good enough to replace Claude Code as my daily driver for development work. Reaching this concrete and demanding object means the harness works on real tasks which then opens up the potential for more interesting experiments.
+The first milestone is a capable replacement for Claude Code in my development workflow. Success on demanding, practical development work will provide a foundation for further experiments.
 
-I am writing Golem in Go two accomplish two objectives. First, Go fits the usecase (i.e. single binary, good concurrency primitives, comfortable in systems contexts). Second, implementing a harness by hand in a language I'm still learning requires me to understand every design decision rather than rely on a framework.
+I am writing Golem in Go for two reasons. Go suits an agent harness as a single binary with robust concurrency primitives and systems-programming ergonomics. Limiting framework dependencies while building in a language I am still learning also requires direct engagement with every design decision.
 
-## Why I'm building it by hand
+## Why I am building without coding agents
 
-My decision to write Golem by hand, with no coding agent involved, reflects how I think developers should mastering their skills to most effectively use AI in development.
+Writing Golem without coding-agent assistance reflects the discipline I consider essential to effective AI-assisted development.
 
-Most of the discourse sits in one of two camps: minimize AI tools to preserve your skills, or go all-in on prompting because coding is dead. I believe both mindsets are partially right but insufficient on their own. Developers need projects where they work primarily through prompting because that builds context engineering skills and keeps intuition current with models that are changing quickly. What developers learned about agentic coding six months is already partially outdated, which is why AI upskilling should be an ongoing practice, rather than a one-time learning activity.
+Discussions about AI-assisted development often take two positions: limit AI tools to protect programming skills, or rely entirely on prompting because code generation has replaced programming. Each position captures an important point, but neither is sufficient. Prompt-led projects develop context-engineering skills and maintain practical familiarity with rapidly changing models. Knowledge about agentic coding from six months ago is already partly obsolete, so AI fluency requires continuous practice.
 
-Developers also need projects where they write every line themselves, because without that kinesthetic learning experience, developers become complacent in their understanding and the model's capabilities become the ceiling.
+Manual implementation also matters. Coding without agents allows slower, more detailed examination of design and implementation decisions. Agent-assisted development directs attention toward higher-level decisions and leaves less time to reflect on system behavior at a granular level. Manual implementation remains necessary for a detailed understanding of system behavior and model limitations.
 
-Writing a harness by hand in Go is an effective way for me to take steps toward mastering the language, and mastery is the goal.
-
-## What it's for
-
-Beyond the first milestone, the more interesting applications are:
-
-- Servers with no REST API. One endpoint, natural language in, tool calls out. "Update this user's name" becomes a prompt, not an HTTP route.
-- Infrastructure provisioning by agent. Plug in pre-built Terraform modules and let an agent spin up services without anyone writing IaC directly.
-- Drop-in replacement brains for existing agent-powered products.
-
-Golem is the substrate for all of these applications.
+Building a Go harness without coding-agent assistance supports two goals: deeper Go proficiency and a more complete understanding of agent systems.
 
 ## How it's built
 
-The architecture centers on a reusable core agent. The same code path handles the top-level agent and any subagents it spawns, parameterized by things like max step count.
+The architecture centers on a reusable core agent. Identical code executes the parent agent and its subagents, with parameters such as maximum step count.
 
-Subagents are constrained (i.e. much smaller step budgets) so the main agent can't lose control of the loop. Spawning a subagent is itself a tool the main agent calls.
+Subagents receive stricter limits, including smaller step budgets, to preserve parent-agent control of the loop. The parent agent invokes subagent creation as a tool.
 
-Tools live in a dedicated directory. Adding a new tool means implementing the tool interface and registering it with the dispatcher. The goal is that once Golem is open source, anyone can either contribute Go-native tools upstream or fork and add their own without touching the core.
+Tools reside in a dedicated directory. New tool integration requires implementing the tool interface and registering the tool with the dispatcher. After an open-source release, contributors can build Go-native tools or maintain fork-specific tools without modifying the core runtime.
 
-Model access follows the same pattern as Neuromod: a thin provider-agnostic layer so Golem runs on whatever model you want.
+Model access follows the Neuromod pattern: a thin provider-neutral layer for operating Golem with different models.
 
-I'm particularly interested in testing with Ollama-hosted local models, both to keep inference costs down during development and to verify the harness doesn't assume a specific provider's quirks.
-
-Sandboxing and tool guardrails are an active focus right now. I'm working through the design before the first LLM touches it: the harness should have correct isolation semantics independent of whether the model is well-behaved.
+Ollama-hosted local models are a priority for testing, both to reduce development inference costs and to verify behavior across provider-specific differences.
 
 ## Status
 
-Core loop, dispatcher, and tools framework are in a bare-bones working state. Active work is on sandboxing and tool guardrails. First milestone: stable enough to replace Claude Code in my own workflow. Open source on release.
+Golem is an early-stage but functional terminal agent. The current implementation includes a bounded agent loop; Bash, read, write, and edit tools; in-memory conversation state; application-level filesystem boundaries; project-local, persisted tool permissions; streaming Anthropic and Ollama provider integrations; and a Bubble Tea terminal UI with approval prompts, cancellation, prompt queueing, and scrollable history.
+
+Remaining work includes persistent conversations, agent memory and system-prompt assembly, OS-level sandboxing, hooks, and MCP support. The first milestone is a stable replacement for Claude Code in my development workflow. An open-source release will follow.
