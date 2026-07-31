@@ -4,7 +4,7 @@ slug: chonker
 status: In production, internal
 tier: featured
 order: 3
-oneLiner: A Python library for structured data extraction from documents, paired with a full-stack app that turns extraction from a coding problem into a UI problem.
+oneLiner: A Python document-extraction library and full-stack configuration application, moving extraction setup from code to an interface.
 stack:
   - Python
   - FastAPI
@@ -13,59 +13,59 @@ stack:
 links: []
 ---
 
-A Python library for structured data extraction from documents, paired with a full-stack app that turns extraction from a coding problem into a UI problem. Built internally to stop rebuilding the same system on every client engagement.
+Chonker is a Python library for structured document extraction, paired with a full-stack configuration application. The internal product moves extraction setup from code to an interface and prevents repeated implementation across client engagements.
 
 ## Why I built it
 
-Consulting work kept surfacing the same request: extract structured data from a pile of PDFs. Different clients, different schemas, different document challenges, but structurally the same problem. Every new engagement meant someone rebuilding the same chunking, extraction, and parsing logic.
+Consulting engagements repeatedly require structured data extraction from large collections of PDFs. Client schemas and document formats vary, but each engagement requires similar chunking, extraction, and parsing logic.
 
-The underlying principle is that in a services context, formerly bespoke work can become configurable. Chonker started as the internal Python library that handles chunking, extraction, and parsing. Pass the library a 2-page PDF or a 2,000-page PDF along with a `chonker.config` JSON declaring the desired fields, and it returns structured output. Each field carries a name, description, default value, and any applicable extraction rules.
+I wanted to avoid rebuilding extraction systems for every client engagement. Chonker began as an internal Python library for chunking, extraction, and parsing. The library accepts a 2-page or 2,000-page PDF and a `chonker.config` JSON file describing the required fields, then returns structured output. Each field defines a name, description, default value, and applicable extraction rules.
 
-Chonker solved the extraction problem, but the config was slow to author. Nested schemas and complex extraction rules take real time to write and validate. So I built the Playground on top.
+Chonker eliminated repeated extraction logic, but configuration authoring remained slow. Nested schemas and complex extraction rules require careful implementation and validation. Chonker Playground provides a visual interface for the configuration process.
 
 ## Chonker Playground
 
-A FastAPI server wrapping the Chonker library, with a React frontend, built so anyone on the team can create, test, and ship extraction use cases without writing code.
+Chonker Playground is a FastAPI server using the Chonker library with a React frontend. Team members can create, test, and deploy extraction use cases without writing code.
 
-The workflow looks like:
+The workflow includes the following steps:
 
-- Create a project and a use case inside the project. A use case maps to a config.
+- Create a project and an extraction use case. Each use case maps to an extraction configuration.
 
 <!-- screenshot: chonker-new-usecase.png -->
 
-- Paste Read.ai notes from the client meeting. The Playground uses an AI assist to generate a first-pass config from the notes.
-- Edit the config in a proper UI — no manual JSON editing. Nested objects, field rules, defaults: everything editable in a form.
+- Paste Read.ai notes from a client meeting. An AI assistant generates an initial configuration from the notes.
+- Edit the configuration through a form interface. Nested objects, field rules, and defaults remain editable without manual JSON changes.
 
 <!-- screenshot: chonker-schema-editor.png -->
 
-- Upload sample files in the browser to test extraction immediately and see the results.
-- Once the config is ready, either copy it into the project codebase or generate API keys for the use case and call the Playground directly. The Playground becomes the extraction backend.
-- Share projects with other devs for collaboration on the same use case.
+- Upload sample files through the browser to test extraction and review results immediately.
+- Deploy the configuration in a project codebase or generate API keys for direct Chonker Playground access. Chonker Playground can serve as the extraction backend.
+- Share projects with team members for collaborative extraction development.
 
-The Playground is protected by company SSO and hosted on internal AWS, so access requires a company email.
+Company SSO restricts access to company email accounts. The application runs on internal AWS infrastructure.
 
-## The pre-sale unlock
+## Pre-sale impact
 
-The biggest impact isn't delivery speed — it's pre-sale. Consulting means doing solution architecture for prospective clients, often with difficult documents and a short turnaround on whether the work is even feasible.
+The most significant impact is pre-sale support rather than delivery speed. Consulting requires solution architecture for prospective clients, often involving difficult documents and short feasibility assessments.
 
-Before Chonker Playground, answering "how extractable is a client's data?" meant building scaffolding, writing code, and spending a day or two before producing a confident assessment.
+Before Chonker Playground, assessing client data extractability required project scaffolding, custom code, and up to two days of work before a confident recommendation.
 
-Now the flow is: paste the meeting notes into the Playground, let the AI draft the config, upload the sample files the prospect provided. The process takes under five minutes and produces a clear answer on data extractability and how much of the project actually needs to be built.
+The current process starts with meeting notes, an AI-drafted configuration, and sample client files. Less than five minutes produces a clear assessment of data extractability and required custom development.
 
-Sometimes the answer is that the Playground alone is sufficient and no custom extraction system needs to be built.
+Some engagements require no custom extraction system beyond Chonker Playground.
 
-Internally, Chonker Playground cut estimation turnaround on extraction projects by 50%.
+Chonker Playground has reduced internal estimation time for extraction projects by 50%.
 
-## What's interesting technically
+## Technical design
 
 <!-- screenshot: chonker-usecase-edit.png -->
 
-- Provider-agnostic model access, same principle as Neuromod and Golem.
-- Chonker performs two distinct steps: it builds extraction prompts from the config, and it sends the prompts plus the document to an LLM for extraction. Both steps are independently configurable — Claude Sonnet 4.6 can handle prompt construction while Gemini 3.0 handles the actual extraction, if that combination produces the best results for a given use case.
-- The library is document-size agnostic. The chunking strategy lets a 2,000-page PDF go through the same code path as a 2-page PDF.
-- The config schema is the interface contract. Everything above the schema — the Playground UI, the AI-assisted config generation, the API layer — is a nicer surface on the same underlying data structure.
-- AI-assisted config generation makes the Playground genuinely usable by non-specialists. Meeting notes in, working config out, iterate in a UI.
+- Provider-independent model access through an approach also used by Neuromod and Golem.
+- Two independently configurable stages: prompt assembly from the extraction configuration and model-driven extraction from the prompts and source document. Claude Sonnet 4.6 can assemble prompts while Gemini 3.0 performs extraction when the model combination produces stronger results for an extraction use case.
+- Document-size-independent chunking, processing a 2,000-page PDF through the code path used for a 2-page PDF.
+- An extraction configuration schema serving as the interface contract for the Playground, AI-assisted configuration generation, and API layer.
+- AI-assisted configuration generation enabling non-specialists to turn meeting notes into an initial extraction configuration, then refine the configuration in an interface.
 
 ## Stack
 
-Python and FastAPI for the library and server. React for the Playground frontend. Multi-provider LLM access. Hosted on internal AWS, SSO-gated for company access.
+Python and FastAPI power the library and server. React powers the Chonker Playground frontend. Multi-provider LLM access supports model selection. Internal AWS hosting and company SSO protect the application.
