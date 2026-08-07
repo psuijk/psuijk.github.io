@@ -4,16 +4,17 @@ slug: neuromod
 status: Active, Python published
 tier: featured
 order: 2
-oneLiner: A type-safe LLM inference library for TypeScript and Python, with composable step-function pipelines, Pydantic-based tools, and optional thread persistence.
+oneLiner: A type-safe Python LLM inference library with composable step-function pipelines, Pydantic-based tools, and optional thread persistence.
 stack:
   - Python
-  - TypeScript
 links:
   - label: PyPI
     href: https://pypi.org/project/neuromod/
 ---
 
-Neuromod is a composable, type-safe LLM inference library for TypeScript and Python. The library provides step-function pipelines, Pydantic-based tools, and optional thread persistence through a shared architecture adapted to each language.
+Neuromod is a composable, type-safe LLM inference library for Python. The library provides step-function pipelines, Pydantic-based tools, and optional thread persistence.
+
+It was inspired by and draws heavily from [nvms/threaded](https://github.com/nvms/threaded). The goal was to bring that approach to Python and add ergonomic improvements that fit the way I build AI applications.
 
 ## Why I built it
 
@@ -28,6 +29,16 @@ Existing abstractions also did not match the application behavior I needed. Prod
 Some libraries address parts of the requirement, but the APIs did not fit my preferred development model. Neuromod supports common agent patterns without unneeded complexity.
 
 Neuromod emerged from several earlier iterations.
+
+## Python-native additions
+
+Neuromod retains Threaded's flexible primitive while adding a Python-first API for common application work:
+
+- `Agent` provides `generate()`, async-iterator `stream()`, and token counting from one model configuration, while remaining usable as a step function in lower-level pipelines.
+- Typed model definitions replace provider/model strings and carry each model's input and output limits.
+- Agent responses expose the final message, full history, accumulated usage, per-step results, duration, finish reason, and parsed structured output.
+- Each tool declares its own call limit, approval requirement, and retry policy. Multiple tool calls execute concurrently to avoid unnecessary serial latency.
+- The optional `neuromod-sqlalchemy` package provides a ready-to-use async thread store for durable conversation history in any SQLAlchemy-supported database.
 
 ## Architecture
 
@@ -53,16 +64,10 @@ Early versions exposed the cost of loose interface choices. The current design u
 - HTTP status categories define typed errors: authentication, rate limit, network, and API errors.
 - Models and tools are immutable where practical. Context updates return new instances.
 
-## Why two languages
-
-I built the TypeScript version first because much of my consulting work integrates AI into Node servers.
-
-I built Python next because Python is also central to my work and closely aligned with the AI and ML ecosystem. Consulting projects require both languages, so each implementation applies the shared architecture through language-specific idioms rather than a mechanical port.
-
 ## Production use
 
-An earlier Neuromod version runs in production across several internal client projects. The current public version supports Cardlang. The Python package is published on PyPI. npm publishing for the TypeScript version is planned.
+An earlier Neuromod version runs in production across several internal client projects. The current public version supports Cardlang and is published on PyPI.
 
 ## Stack
 
-The Python 3.11+ package uses `pydantic` and `httpx` as direct dependencies. The TypeScript package has few direct dependencies. The library supports Anthropic, OpenAI, Google Gemini, and xAI. Thread persistence is available through the optional `neuromod-sqlalchemy` package.
+The Python 3.11+ package uses `pydantic` and `httpx` as direct dependencies. The library supports Anthropic, OpenAI, Google Gemini, and xAI. Thread persistence is available through the optional `neuromod-sqlalchemy` package.
