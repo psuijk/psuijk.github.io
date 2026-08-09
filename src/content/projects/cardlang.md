@@ -4,7 +4,7 @@ slug: cardlang
 status: Live
 tier: featured
 order: 4
-oneLiner: "Natural-language search for Magic: The Gathering cards. Describe deck requirements in plain English and receive matching cards."
+oneLiner: "Natural-language search for Magic: The Gathering cards. Describe what you're looking for in plain English and receive matching cards."
 stack:
   - TypeScript
   - Node.js
